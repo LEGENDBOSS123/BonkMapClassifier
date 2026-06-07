@@ -1,0 +1,22 @@
+# Python virtualenv & bytecode
+.venv/
+__pycache__/
+*.pyc
+.claude/
+
+# Node dependencies
+node_modules/
+
+# Generated outputs (recreated each run)
+map.png
+results.txt
+_predict_in.json
+features.csv
+
+mode_model.joblib
+# Secrets / local config (.env.example IS committed as a template)
+.env
+.env.local
+
+# OS / editor cruft
+.DS_Store
