@@ -2,6 +2,7 @@
 // a canvas, extract features, and predict its recommended mode — all client-side.
 
 import { decodeFromDatabase } from "./BonkMapEditor/decodeFromDatabase.mjs";
+import { encodeToDatabase } from "./BonkMapEditor/encodeToDatabase.mjs";
 import { Map as BonkMap } from "./BonkMapEditor/Map.mjs";
 import { extractFeatures } from "./map_features.mjs";
 import { engineer } from "./engineer.mjs";
@@ -69,13 +70,31 @@ function run() {
     const str = input.value.trim();
     if (!str) { setStatus("Paste a map string first.", "err"); return; }
     if (!modelReady) { setStatus("Model still loading — try again in a moment.", "err"); return; }
-
+    let isDecoded = false;
     let decoded;
+
     try {
         decoded = decodeFromDatabase(str);
+        isDecoded = true;
     } catch (e) {
-        setStatus("Could not decode that map string: " + e.message, "err");
-        return;
+    }
+    try {
+        decoded = decodeFromDatabase(str.slice(1, -1));
+        isDecoded = true;
+    } catch (e) {
+    }
+    try {
+        decoded = decodeFromDatabase(encodeToDatabase(JSON.parse(str.slice(1, -1))));
+        isDecoded = true;
+    } catch (e) {
+    }
+    try {
+        decoded = decodeFromDatabase(encodeToDatabase(JSON.parse(str)));
+        isDecoded = true;
+    } catch (e) {
+    }
+    if(!isDecoded){
+        setStatus("Could not decode the input as a Bonk map string.", "err");
     }
 
     try {
