@@ -17,6 +17,9 @@ model (LightGBM).
 | `predict_mode.py` | Runs the model on one map's features (called by `predict.mjs`) |
 | `features.csv` | Labeled training dataset |
 | `mode_model.joblib` | Trained model |
+| `export_model.py` | Exports the model to JSON for in-browser use |
+| `build_site.sh` | Builds the static site in `docs/` |
+| `docs/` | **Static GitHub Pages site** — predict in the browser, no backend |
 
 ## 1. Predict (insert map data)
 
@@ -50,6 +53,21 @@ Only needed to regenerate `features.csv` from the map database:
 ```bash
 node extract_features.mjs all        # full DB (labeled maps) -> features.csv
 ```
+
+## 4. Static site (GitHub Pages)
+
+`docs/` is a self-contained site that decodes, renders, and predicts a map
+**entirely in the browser** — no server. The LightGBM model is exported to
+`docs/model.json` and evaluated in JavaScript (verified to match the Python
+model's `predict_proba` exactly).
+
+```bash
+./build_site.sh                          # copies libs + re-exports model.json
+python3 -m http.server -d docs 8000      # preview at http://localhost:8000
+```
+
+Publish: push, then **Settings → Pages → Deploy from branch → `main` → `/docs`**.
+Rerun `./build_site.sh` whenever you retrain or change features.
 
 ## Setup
 
